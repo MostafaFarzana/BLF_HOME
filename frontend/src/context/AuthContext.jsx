@@ -3,21 +3,60 @@ import api, { tokenStorage } from '../services/api';
 
 const AuthContext = createContext(null);
 
+const THEME_KEY = 'smarthome_theme';
+
+function resolveTheme(mode) {
+  if (mode === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    return 'light';
+  }
+  return mode === 'dark' ? 'dark' : 'light';
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [themeMode, setThemeMode] = useState(() => {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
-  const applyTheme = useCallback((theme) => {
+  const applyTheme = useCallback((mode) => {
+    const selected = mode || 'light';
+    setThemeMode(selected);
+    try {
+      localStorage.setItem(THEME_KEY, selected);
+    } catch {
+      // ignore storage errors
+    }
+    const effective = resolveTheme(selected);
     const html = document.documentElement;
-    if (theme === 'light') {
-      html.classList.remove('dark');
-      html.classList.add('light');
-    } else {
+    if (effective === 'dark') {
       html.classList.remove('light');
       html.classList.add('dark');
+    } else {
+      html.classList.remove('dark');
+      html.classList.add('light');
     }
   }, []);
+
+  useEffect(() => {
+    applyTheme(themeMode);
+  }, []); // apply initial theme on mount
+
+  useEffect(() => {
+    if (themeMode !== 'system' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => applyTheme('system');
+    mq.addEventListener?.('change', handler);
+    return () => mq.removeEventListener?.('change', handler);
+  }, [themeMode, applyTheme]);
 
   const loadSession = useCallback(async () => {
     const access = tokenStorage.getAccess();
@@ -34,7 +73,8 @@ export function AuthProvider({ children }) {
       ]);
       setUser(profileRes.data);
       setSettings(settingsRes.data);
-      applyTheme(settingsRes.data?.theme || 'dark');
+      const savedLocal = localStorage.getItem(THEME_KEY);
+      applyTheme(savedLocal || settingsRes.data?.theme || 'light');
     } catch {
       tokenStorage.clear();
       setUser(null);
@@ -61,7 +101,8 @@ export function AuthProvider({ children }) {
     try {
       const settingsRes = await api.get('/settings/');
       setSettings(settingsRes.data);
-      applyTheme(settingsRes.data?.theme || 'dark');
+      const savedLocal = localStorage.getItem(THEME_KEY);
+      applyTheme(savedLocal || settingsRes.data?.theme || 'light');
     } catch {
       // ignore
     }
@@ -75,7 +116,8 @@ export function AuthProvider({ children }) {
     try {
       const settingsRes = await api.get('/settings/');
       setSettings(settingsRes.data);
-      applyTheme(settingsRes.data?.theme || 'dark');
+      const savedLocal = localStorage.getItem(THEME_KEY);
+      applyTheme(savedLocal || settingsRes.data?.theme || 'light');
     } catch {
       // ignore
     }
@@ -94,7 +136,8 @@ export function AuthProvider({ children }) {
       tokenStorage.clear();
       setUser(null);
       setSettings(null);
-      applyTheme('dark');
+      const savedLocal = localStorage.getItem(THEME_KEY);
+      applyTheme(savedLocal || 'light');
     }
   };
 
@@ -118,6 +161,7 @@ export function AuthProvider({ children }) {
         logout,
         refreshSession: loadSession,
         applyTheme,
+        themeMode,
       }}
     >
       {children}

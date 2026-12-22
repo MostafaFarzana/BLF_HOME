@@ -46,17 +46,17 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md liquid-spring-in">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-[#101318]">
-            <Home className="h-6 w-6 stroke-[2.5]" />
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-glow-primary">
+            <Home className="h-7 w-7 stroke-[2.2]" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text">Create Account</h1>
           <p className="mt-1 text-sm text-muted">Join SmartHome to automate your space</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-soft">
+        <div className="rounded-3xl liquid-glass-elevated p-6 sm:p-7">
           {error && (
             <div className="mb-4 flex items-start gap-2 rounded-lg border border-error/40 bg-error/10 px-3 py-2.5 text-xs text-error">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />

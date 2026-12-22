@@ -13,6 +13,9 @@ import {
   Menu,
   X,
   Radio,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import NotificationBell from '../components/NotificationBell';
@@ -28,7 +31,7 @@ const NAV_ITEMS = [
 ];
 
 export default function AppLayout() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, logout, themeMode, applyTheme } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -163,7 +166,33 @@ export default function AppLayout() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <div
+              className="hidden sm:inline-flex items-center rounded-full border border-black/10 dark:border-white/15 bg-white/60 dark:bg-white/10 p-0.5 backdrop-blur-md"
+              role="group"
+              aria-label="Theme selector"
+            >
+              {[
+                { key: 'light', icon: Sun, label: 'Light' },
+                { key: 'dark', icon: Moon, label: 'Dark' },
+                { key: 'system', icon: Monitor, label: 'System' },
+              ].map(({ key, icon: Icon, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => applyTheme(key)}
+                  title={`${label} theme`}
+                  aria-label={`${label} theme`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-full transition-all duration-200 ${
+                    themeMode === key
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-muted hover:text-text'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                </button>
+              ))}
+            </div>
             <NotificationBell />
           </div>
         </header>

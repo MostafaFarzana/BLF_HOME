@@ -25,17 +25,17 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 py-12">
-      <div className="w-full max-w-md">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md liquid-spring-in">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-[#101318]">
-            <Home className="h-6 w-6 stroke-[2.5]" />
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-white shadow-glow-primary">
+            <Home className="h-7 w-7 stroke-[2.2]" />
           </div>
-          <h1 className="text-2xl font-bold text-text">Reset Password</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-text">Reset Password</h1>
           <p className="mt-1 text-sm text-muted">Simulated password recovery flow</p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-6 shadow-soft">
+        <div className="rounded-3xl liquid-glass-elevated p-6 sm:p-7">
           {message ? (
             <div className="flex items-start gap-3 rounded-lg border border-success/40 bg-success/10 p-4 text-xs text-success">
               <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
