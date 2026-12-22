@@ -16,6 +16,7 @@ from .serializers import (
     DeviceCategorySerializer,
     DeviceControlSerializer,
     DeviceSerializer,
+    RoomSerializer,
     SimulateConnectionSerializer,
 )
 from .services import DeviceControlError, apply_device_control
