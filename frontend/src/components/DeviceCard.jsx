@@ -94,13 +94,13 @@ export default function DeviceCard({
 
   return (
     <div
-      className={`rounded-xl border transition ${
+      className={`liquid-glass rounded-3xl transition-all duration-300 ease-spring hover:-translate-y-0.5 ${
         isOffline
-          ? 'border-warning/40 bg-card'
+          ? 'border-warning/45 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.42),0_0_24px_-8px_rgb(var(--color-warning)/0.35)]'
           : device.is_on
-          ? 'border-primary/40 bg-card'
-          : 'border-border bg-card'
-      } p-4 flex flex-col gap-3`}
+          ? 'border-primary/45 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.42),0_0_28px_-8px_rgb(var(--color-primary)/0.38)]'
+          : ''
+      } p-4 sm:p-5 flex flex-col gap-3`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
@@ -115,12 +115,12 @@ export default function DeviceCard({
             />
           )}
           <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-all duration-300 ${
               isOffline
-                ? 'bg-warning/15 text-warning'
+                ? 'bg-warning/20 text-warning shadow-[0_0_16px_-4px_rgb(var(--color-warning)/0.5)]'
                 : device.is_on
-                ? 'bg-primary/15 text-primary'
-                : 'bg-bg text-muted'
+                ? 'bg-primary/20 text-primary shadow-[0_0_18px_-4px_rgb(var(--color-primary)/0.55)]'
+                : 'bg-white/10 text-muted'
             }`}
           >
             <Icon className="h-5 w-5" />
@@ -150,10 +150,10 @@ export default function DeviceCard({
           <button
             onClick={() => sendControl({ is_on: !device.is_on })}
             disabled={busy}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+            className={`liquid-button flex h-9 w-9 items-center justify-center rounded-full border ${
               device.is_on && !isOffline
-                ? 'border-primary/50 bg-primary text-[#101318]'
-                : 'border-border bg-bg text-muted hover:border-primary/40 hover:text-text'
+                ? 'border-primary/60 bg-primary text-[#0a1018] shadow-glow-primary'
+                : 'border-white/15 bg-white/10 text-muted hover:border-primary/40 hover:text-text'
             }`}
             title={device.is_on ? 'Turn Off' : 'Turn On'}
             aria-label={`Toggle power for ${device.name}`}

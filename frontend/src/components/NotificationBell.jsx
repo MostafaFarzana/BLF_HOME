@@ -80,7 +80,7 @@ export default function NotificationBell() {
           setOpen(next);
           if (next) fetchNotifications();
         }}
-        className="relative rounded-lg border border-border bg-card p-2 text-muted transition hover:bg-card-hover hover:text-text"
+        className="liquid-button relative rounded-full border border-white/15 bg-white/10 p-2 text-muted hover:bg-white/20 hover:text-text"
         aria-label="Notifications"
       >
         <Bell className="h-4 w-4" />
@@ -92,8 +92,8 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-border bg-card shadow-soft z-50 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="absolute right-0 mt-3 w-80 sm:w-96 rounded-3xl liquid-glass-elevated z-50 overflow-hidden liquid-spring-in">
+          <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
             <div>
               <h3 className="text-sm font-semibold text-text">Notifications</h3>
               <p className="text-xs text-muted">{unread} unread alert{unread === 1 ? '' : 's'}</p>

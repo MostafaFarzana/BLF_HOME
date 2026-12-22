@@ -22,23 +22,23 @@ export default function Modal({ isOpen, onClose, title, subtitle, size = 'md', c
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-black/55 backdrop-blur-md liquid-fade-in"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
-        className={`relative z-10 w-full ${sizeClass} max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card shadow-soft`}
+        className={`relative z-10 w-full ${sizeClass} max-h-[90vh] overflow-y-auto rounded-3xl liquid-glass-elevated liquid-spring-in`}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-text">{title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-text">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted hover:bg-card-hover hover:text-text"
+            className="rounded-full p-1.5 text-muted transition hover:bg-white/10 hover:text-text active:scale-95"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
