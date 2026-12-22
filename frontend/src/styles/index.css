@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html.dark {
+  --color-bg: #101318;
+  --color-sidebar: #171B22;
+  --color-card: #1D232C;
+  --color-card-hover: #242B36;
+  --color-border: #2B3340;
+  --color-primary: #8BC7B1;
+  --color-primary-dark: #6EB39A;
+  --color-secondary: #A7B7E8;
+  --color-text: #F2F4F6;
+  --color-muted: #929BA8;
+  --color-warning: #E6B66B;
+  --color-error: #E47C7C;
+  --color-success: #8BC7B1;
+}
+
+html.light {
+  --color-bg: #F4F6F9;
+  --color-sidebar: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-card-hover: #F0F3F7;
+  --color-border: #DCE2EA;
+  --color-primary: #2F7D63;
+  --color-primary-dark: #256450;
+  --color-secondary: #4D66B0;
+  --color-text: #161B24;
+  --color-muted: #5E6A7A;
+  --color-warning: #B7791F;
+  --color-error: #C53030;
+  --color-success: #2F7D63;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Custom restrained scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
+}
+
+/* Styled range inputs for light brightness & color temp */
+input[type='range'] {
+  accent-color: var(--color-primary);
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-[#101318] transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-text transition hover:bg-card-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-error/40 bg-error/10 px-4 py-2 text-sm font-medium text-error transition hover:bg-error/20 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .input-field {
+    @apply w-full rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary;
+  }
+  .surface-card {
+    @apply rounded-xl border border-border bg-card p-5;
+  }
+}
