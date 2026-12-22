@@ -208,6 +208,7 @@ def apply_device_control(
     owner = device.room.owner
     now = timezone.now()
 
+    offline_error_msg = None
     with transaction.atomic():
         locked_device = Device.objects.select_for_update().select_related("room", "room__owner", "category").get(pk=device.pk)
 
@@ -217,9 +218,12 @@ def apply_device_control(
             **(locked_device.current_state or {}),
         }
 
-        # Simulated Offline Check — NEVER falsely update state when offline
+        # Simulated Offline Check — NEVER falsely update state when offline.
+        # Record FAILED audit log and warning notification inside the committed
+        # transaction, then raise DeviceControlError outside the atomic block
+        # so the failure record is NOT rolled back.
         if locked_device.connection_status == Device.ConnectionStatus.OFFLINE:
-            error_msg = f"Device '{locked_device.name}' is currently simulated offline and cannot accept commands."
+            offline_error_msg = f"Device '{locked_device.name}' is currently simulated offline and cannot accept commands."
             DeviceLog.objects.create(
                 owner=owner,
                 device=locked_device,
@@ -231,78 +235,79 @@ def apply_device_control(
                 previous_state=prev_snapshot,
                 new_state=prev_snapshot,
                 status=DeviceLog.Status.FAILED,
-                error_detail=error_msg,
+                error_detail=offline_error_msg,
             )
             user_settings = UserSettings.objects.filter(user=owner).first()
             if not user_settings or user_settings.notify_offline_alerts:
                 Notification.objects.create(
                     user=owner,
                     title="Offline Device Command Rejected",
-                    message=error_msg,
+                    message=offline_error_msg,
                     level=Notification.Level.WARNING,
                     category=Notification.Category.DEVICE_OFFLINE,
                 )
-            raise DeviceControlError(error_msg, status.HTTP_409_CONFLICT, code="device_offline")
+        else:
+            # Determine target power state
+            target_is_on = locked_device.is_on
+            if "is_on" in payload and payload["is_on"] is not None:
+                if not isinstance(payload["is_on"], bool):
+                    raise DeviceControlError("'is_on' must be a boolean value.")
+                target_is_on = payload["is_on"]
+            elif payload.get("toggle") is True:
+                target_is_on = not locked_device.is_on
 
-        # Determine target power state
-        target_is_on = locked_device.is_on
-        if "is_on" in payload and payload["is_on"] is not None:
-            if not isinstance(payload["is_on"], bool):
-                raise DeviceControlError("'is_on' must be a boolean value.")
-            target_is_on = payload["is_on"]
-        elif payload.get("toggle") is True:
-            target_is_on = not locked_device.is_on
+            # Validate type-specific state parameters
+            state_inputs = payload.get("state") if isinstance(payload.get("state"), dict) else {}
+            merged_inputs = {k: v for k, v in payload.items() if k not in {"is_on", "toggle", "state"}}
+            merged_inputs.update(state_inputs)
+            validated_params = validate_device_parameters(locked_device.device_type, merged_inputs)
 
-        # Validate type-specific state parameters
-        state_inputs = payload.get("state") if isinstance(payload.get("state"), dict) else {}
-        merged_inputs = {k: v for k, v in payload.items() if k not in {"is_on", "toggle", "state"}}
-        merged_inputs.update(state_inputs)
-        validated_params = validate_device_parameters(locked_device.device_type, merged_inputs)
+            # Merge into current_state (keeping defaults intact)
+            new_state_dict = {**get_default_state(locked_device.device_type), **(locked_device.current_state or {})}
+            new_state_dict.update(validated_params)
 
-        # Merge into current_state (keeping defaults intact)
-        new_state_dict = {**get_default_state(locked_device.device_type), **(locked_device.current_state or {})}
-        new_state_dict.update(validated_params)
+            was_on = locked_device.is_on
+            energy_record = None
+            if was_on and not target_is_on:
+                energy_record = _record_energy_session(locked_device, now, calculation_source=energy_source)
+                locked_device.last_turned_on_at = None
+            elif not was_on and target_is_on:
+                locked_device.last_turned_on_at = now
 
-        was_on = locked_device.is_on
-        energy_record = None
-        if was_on and not target_is_on:
-            energy_record = _record_energy_session(locked_device, now, calculation_source=energy_source)
-            locked_device.last_turned_on_at = None
-        elif not was_on and target_is_on:
-            locked_device.last_turned_on_at = now
+            locked_device.is_on = target_is_on
+            locked_device.current_state = new_state_dict
+            locked_device.save(update_fields=["is_on", "current_state", "last_turned_on_at", "last_updated_at"])
 
-        locked_device.is_on = target_is_on
-        locked_device.current_state = new_state_dict
-        locked_device.save(update_fields=["is_on", "current_state", "last_turned_on_at", "last_updated_at"])
+            new_snapshot = {
+                "is_on": locked_device.is_on,
+                "connection_status": locked_device.connection_status,
+                **(locked_device.current_state or {}),
+            }
 
-        new_snapshot = {
-            "is_on": locked_device.is_on,
-            "connection_status": locked_device.connection_status,
-            **(locked_device.current_state or {}),
-        }
+            if not action_label:
+                if was_on != target_is_on and not validated_params:
+                    action_label = "TURN_ON" if target_is_on else "TURN_OFF"
+                else:
+                    action_label = "SET_STATE"
 
-        if not action_label:
-            if was_on != target_is_on and not validated_params:
-                action_label = "TURN_ON" if target_is_on else "TURN_OFF"
-            else:
-                action_label = "SET_STATE"
+            DeviceLog.objects.create(
+                owner=owner,
+                device=locked_device,
+                device_name_snapshot=locked_device.name,
+                room_name_snapshot=locked_device.room.name,
+                actor=actor,
+                source=source,
+                action=action_label,
+                previous_state=prev_snapshot,
+                new_state=new_snapshot,
+                status=DeviceLog.Status.SUCCESS,
+            )
 
-        DeviceLog.objects.create(
-            owner=owner,
-            device=locked_device,
-            device_name_snapshot=locked_device.name,
-            room_name_snapshot=locked_device.room.name,
-            actor=actor,
-            source=source,
-            action=action_label,
-            previous_state=prev_snapshot,
-            new_state=new_snapshot,
-            status=DeviceLog.Status.SUCCESS,
-        )
+            return {
+                "device": locked_device,
+                "previous_state": prev_snapshot,
+                "new_state": new_snapshot,
+                "energy_record": energy_record,
+            }
 
-        return {
-            "device": locked_device,
-            "previous_state": prev_snapshot,
-            "new_state": new_snapshot,
-            "energy_record": energy_record,
-        }
+    raise DeviceControlError(offline_error_msg, status.HTTP_409_CONFLICT, code="device_offline")
