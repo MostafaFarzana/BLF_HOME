@@ -19,7 +19,7 @@
   "crons": [
     {
       "path": "/api/schedules/run-due/",
-      "schedule": "*/5 * * * *"
+      "schedule": "0 0 * * *"
     }
   ]
 }
