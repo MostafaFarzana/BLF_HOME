@@ -4,35 +4,36 @@
 
 :root,
 html.dark {
-  --color-bg: #101318;
-  --color-sidebar: #171B22;
-  --color-card: #1D232C;
-  --color-card-hover: #242B36;
-  --color-border: #2B3340;
-  --color-primary: #8BC7B1;
-  --color-primary-dark: #6EB39A;
-  --color-secondary: #A7B7E8;
-  --color-text: #F2F4F6;
-  --color-muted: #929BA8;
-  --color-warning: #E6B66B;
-  --color-error: #E47C7C;
-  --color-success: #8BC7B1;
+  /* RGB channels for Tailwind opacity modifiers (e.g. bg-primary/15) */
+  --color-bg: 16 19 24;            /* #101318 */
+  --color-sidebar: 23 27 34;       /* #171B22 */
+  --color-card: 29 35 44;          /* #1D232C */
+  --color-card-hover: 36 43 54;    /* #242B36 */
+  --color-border: 43 51 64;        /* #2B3340 */
+  --color-primary: 139 199 177;    /* #8BC7B1 */
+  --color-primary-dark: 110 179 154;
+  --color-secondary: 167 183 232;  /* #A7B7E8 */
+  --color-text: 242 244 246;       /* #F2F4F6 */
+  --color-muted: 146 155 168;      /* #929BA8 */
+  --color-warning: 230 182 107;    /* #E6B66B */
+  --color-error: 228 124 124;      /* #E47C7C */
+  --color-success: 139 199 177;    /* #8BC7B1 */
 }
 
 html.light {
-  --color-bg: #F4F6F9;
-  --color-sidebar: #FFFFFF;
-  --color-card: #FFFFFF;
-  --color-card-hover: #F0F3F7;
-  --color-border: #DCE2EA;
-  --color-primary: #2F7D63;
-  --color-primary-dark: #256450;
-  --color-secondary: #4D66B0;
-  --color-text: #161B24;
-  --color-muted: #5E6A7A;
-  --color-warning: #B7791F;
-  --color-error: #C53030;
-  --color-success: #2F7D63;
+  --color-bg: 244 246 249;         /* #F4F6F9 */
+  --color-sidebar: 255 255 255;    /* #FFFFFF */
+  --color-card: 255 255 255;       /* #FFFFFF */
+  --color-card-hover: 240 243 247; /* #F0F3F7 */
+  --color-border: 220 226 234;     /* #DCE2EA */
+  --color-primary: 47 125 99;      /* #2F7D63 */
+  --color-primary-dark: 37 100 80;
+  --color-secondary: 77 102 176;   /* #4D66B0 */
+  --color-text: 22 27 36;          /* #161B24 */
+  --color-muted: 94 106 122;       /* #5E6A7A */
+  --color-warning: 183 121 31;     /* #B7791F */
+  --color-error: 197 48 48;        /* #C53030 */
+  --color-success: 47 125 99;      /* #2F7D63 */
 }
 
 * {
@@ -43,12 +44,11 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-text));
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* Custom restrained scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -57,16 +57,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: rgb(var(--color-border));
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: rgb(var(--color-muted));
 }
 
-/* Styled range inputs for light brightness & color temp */
 input[type='range'] {
-  accent-color: var(--color-primary);
+  accent-color: rgb(var(--color-primary));
 }
 
 @layer components {

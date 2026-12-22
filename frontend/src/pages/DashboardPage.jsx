@@ -355,15 +355,15 @@ export default function DashboardPage() {
                       <stop offset="95%" stopColor="#8BC7B1" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fill: 'var(--color-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--color-border))" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fill: 'rgb(var(--color-muted))', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: 'rgb(var(--color-muted))', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: 'var(--color-card)',
-                      border: '1px solid var(--color-border)',
+                      backgroundColor: 'rgb(var(--color-card))',
+                      border: '1px solid rgb(var(--color-border))',
                       borderRadius: '8px',
-                      color: 'var(--color-text)',
+                      color: 'rgb(var(--color-text))',
                       fontSize: '12px',
                     }}
                     formatter={(val) => [`${Number(val).toFixed(2)} kWh`, 'Estimated Usage']}
